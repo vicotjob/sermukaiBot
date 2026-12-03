@@ -1,0 +1,50 @@
+flowchart TB
+    subgraph OFF["① Entrenamiento (offline)"]
+        BASE["Reglas regex<br/>+ rol mínimo"]
+        TR["210 frases →<br/>TF-IDF + SVM"]
+        RN["Fotos web →<br/>ResNet50"]
+    end
+
+    USER(["② Empleado<br/>texto + foto opcional"])
+
+    subgraph ON["③ Ejecución (online)"]
+        R1["Intención<br/>por reglas"]
+        R2["Intención<br/>por SVM"]
+        V["Artículo +<br/>confianza"]
+        ROL["Validar rol +<br/>confirmación"]
+        COMB["Intención + artículo<br/>→ Asset o Stock"]
+        FB["Respaldo u<br/>otra foto"]
+        CTX[("Sesión<br/>tema · rol")]
+        ANS(["Respuesta informativa<br/>paso a paso"])
+    end
+
+    BASE ~~~ USER
+    TR ~~~ USER
+    RN ~~~ USER
+
+    USER -- texto --> R1
+    USER -- texto --> R2
+    USER -- foto --> V
+
+    BASE -.-> R1
+    TR -.-> R2
+    RN -.-> V
+
+    R1 --> ROL
+    R2 --> COMB
+    V -- "≥ 60 %" --> COMB
+    V -- "< 60 %" --> FB
+    R2 -- "sin palabras<br/>conocidas" --> FB
+    ROL <-.-> CTX
+
+    ROL --> ANS
+    COMB --> ANS
+    FB --> ANS
+
+
+    classDef a1 fill:#DCEBFA,stroke:#1565C0,stroke-width:2px,color:#0D2A4A
+    classDef a2 fill:#FFE9D2,stroke:#E65100,stroke-width:2px,color:#4A2300
+    classDef neutral fill:#EEEEEE,stroke:#424242,stroke-width:2px,color:#212121
+    class BASE,R1,CTX,ROL a1
+    class TR,RN,R2,V,COMB,FB a2
+    class USER,ANS neutral

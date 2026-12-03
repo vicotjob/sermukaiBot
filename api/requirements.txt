@@ -1,0 +1,12 @@
+# Dependencias de la API (Python 3.11).
+# IMPORTANTE: después de exportar los modelos en Colab, iguala scikit-learn, numpy y
+# tensorflow a las versiones de modelos/metadatos.json → "versiones" para que texto.joblib cargue.
+flask>=3.0
+pillow>=10.0
+numpy
+scikit-learn==1.6.1   # misma versión que Colab (texto.joblib)
+joblib
+nltk==3.9.1          # misma versión que Colab (stemmer)
+tensorflow
+requests
+pytest

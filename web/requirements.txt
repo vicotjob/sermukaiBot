@@ -1,0 +1,5 @@
+# Dependencias de la interfaz (Streamlit Community Cloud). No incluye TensorFlow:
+# la inferencia vive en la API.
+streamlit>=1.46
+pandas
+requests

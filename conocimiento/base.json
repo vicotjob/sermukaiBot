@@ -1,0 +1,469 @@
+{
+  "version": "1.0",
+  "articulos": {
+    "radio":    {"nombre": "un radio",     "tipo": "Serialized"},
+    "uniforme": {"nombre": "un uniforme",  "tipo": "Quantity"},
+    "gorra":    {"nombre": "una gorra",    "tipo": "Quantity"},
+    "chaleco":  {"nombre": "un chaleco",   "tipo": "Quantity"},
+    "botas":    {"nombre": "unas botas",   "tipo": "Quantity"},
+    "linterna": {"nombre": "una linterna", "tipo": "Quantity"}
+  },
+  "secciones": {
+    "Serialized": "Inventario → Assets",
+    "Quantity": "Inventario → Stocks"
+  },
+  "roles": {
+    "nivel": {"lector": 1, "operador": 2, "administrador": 3},
+    "resumen": {
+      "lector": "Como Lector puedes consultar Dashboard, Assets, Stocks y Catálogo, buscar, filtrar y exportar, pero no crear ni modificar registros.",
+      "operador": "Como Operador puedes crear y editar activos, stock, productos y ubicaciones; asignar, devolver y enviar activos a mantenimiento; y archivar o restaurar registros.",
+      "administrador": "Como Administrador tienes todos los permisos del Operador y además puedes dar de baja activos, eliminar ubicaciones y consultar la Auditoría."
+    }
+  },
+  "mensajes": {
+    "bienvenida": "Bienvenido al asistente de la plataforma de inventario Sermukai. Puedo orientarte sobre Assets, Stocks, Catálogo, Mantenimientos, Ubicaciones, Exportar, Auditoría y Roles. También puedes mandarme la foto de un artículo y te digo cómo registrarlo.",
+    "despedida": "¡Hasta luego! Gracias por consultar SermukaiBot. Vuelve cuando tengas otra duda sobre el sistema.",
+    "agradecimiento": "¡De nada! ¿Necesitas orientación sobre otro tema?",
+    "vacio": "Escribe una consulta o adjunta la foto de un artículo para poder orientarte.",
+    "ayuda": "Puedo orientarte sobre Assets (crear, asignar, devolver, mantenimiento, baja), Stocks (registrar, entregas, stock bajo), Catálogo (productos y tipos), Archivados, Mantenimientos, Ubicaciones, exportar a Excel, búsqueda, Dashboard, Auditoría y roles. También reconozco fotos de radios, uniformes, gorras, chalecos, botas y linternas.",
+    "respaldo": "No identifiqué tu consulta. Menciona una sección (Assets, Stocks, Catálogo, Mantenimientos, Ubicaciones) y lo que quieres hacer, o mándame la foto de un artículo.",
+    "confirm_si": "¡Excelente! ¿Necesitas ayuda con otro tema del sistema?",
+    "confirm_no_sin_pendiente": "Cuéntame con más detalle qué intentas hacer y en qué sección del sistema estás.",
+    "confirm_no_prefijo": "Revisemos con más detalle: ",
+    "confirm_no_cierre": " Si aún tienes dudas, contacta a tu supervisor o al administrador del sistema.",
+    "rol_declarado": "Gracias, tomaré en cuenta tu rol.",
+    "rol_pendiente_ok": "Con tu rol sí puedes realizar la acción que consultaste.",
+    "pedir_foto": "Adjunta la foto del artículo (o tómala con la cámara) y te digo qué es y cómo registrarlo.",
+    "foto_baja_confianza": "No estoy seguro de qué artículo es: mi mejor opción es {articulo} con {confianza}. Toma otra foto con buena luz, de frente y con el artículo solo.",
+    "foto_identificada": "Parece {nombre} ({confianza}). En el Catálogo es tipo «{tipo}»: se gestiona en {seccion}.",
+    "conflicto_quantity": "Ojo: {nombre_plural} son artículos tipo Quantity. No se asignan, no se devuelven ni se mandan a mantenimiento como un Asset: se controlan por cantidad en Stocks.",
+    "conflicto_serialized": "Ojo: los radios son artículos tipo Serialized. No se controlan por cantidad en Stocks: cada uno es un Asset con número de serie.",
+    "preguntar_rol": "Esta acción requiere rol {minimo} o superior. ¿Cuál es tu rol: lector, operador o administrador?",
+    "requiere_rol": "(Requiere rol {minimo} o superior.)",
+    "rol_insuficiente": "Con tu rol de {rol} no verás la opción para esto: requiere rol {minimo} o superior. Pide apoyo a un usuario con ese rol o solicita el permiso a tu administrador.",
+    "confirmacion": "¿Te sirvió la información?"
+  },
+  "plurales": {
+    "uniforme": "los uniformes", "gorra": "las gorras", "chaleco": "los chalecos",
+    "botas": "las botas", "linterna": "las linternas", "radio": "los radios"
+  },
+  "intenciones": {
+    "asset_crear": {
+      "tema": "assets", "rol_minimo": "operador",
+      "pregunta": "¿Cómo creo un nuevo Asset?",
+      "resumen": "Para crear un Asset primero debe existir en Catálogo un producto con tipo de seguimiento «Serialized» (por número de serie).",
+      "plan": [
+        "Abre Inventario → Assets en la barra lateral.",
+        "Pulsa «Nuevo activo».",
+        "Elige el «Tipo de ítem» (solo aparecen productos seriados).",
+        "Captura el «Número de serie» y, si quieres, una foto y notas.",
+        "Pulsa «Añadir»: el activo aparece en la tabla con estado «En stock»."
+      ],
+      "detalle": "Si el producto no aparece en «Tipo de ítem», revisa en Catálogo que su tipo de seguimiento sea Serialized y que no esté archivado. Si no ves «Nuevo activo», tu rol es Lector. El número de serie es obligatorio.",
+      "siguientes": ["asset_asignar", "catalogo_crear"]
+    },
+    "asset_asignar": {
+      "tema": "assets", "rol_minimo": "operador",
+      "pregunta": "¿Cómo asigno un radio a un guardia?",
+      "resumen": "Para asignar un activo debe estar en estado «En stock».",
+      "plan": [
+        "Abre Inventario → Assets y localiza el activo (buscador o filtro Estado).",
+        "Haz clic en la fila para abrir su detalle y pulsa «Asignar».",
+        "Escribe el «Nombre del empleado» y, si aplica, elige la «Ubicación de servicio».",
+        "Ajusta la «Fecha de asignación» y, si quieres, una devolución esperada (+1, +3 o +6 meses).",
+        "Confirma con «Asignar»: el estado cambia a «Asignado»."
+      ],
+      "detalle": "Si no aparece el botón «Asignar», el activo no está En stock (puede estar Asignado, En reparación o Dado de baja). Si ya está asignado a otra persona, primero usa «Devolver». El nombre del empleado es obligatorio.",
+      "siguientes": ["asset_devolver", "asset_mantenimiento"]
+    },
+    "asset_devolver": {
+      "tema": "assets", "rol_minimo": "operador",
+      "pregunta": "¿Cómo devuelvo un activo?",
+      "resumen": "La devolución regresa a «En stock» un activo que estaba «Asignado».",
+      "plan": [
+        "Abre Inventario → Assets y entra al detalle del activo con estado «Asignado».",
+        "Pulsa «Devolver».",
+        "Indica la «Fecha de devolución» y notas opcionales.",
+        "Confirma con «Devolver»: el activo regresa a «En stock»."
+      ],
+      "detalle": "El botón «Devolver» solo aparece en activos Asignados. En el detalle verás la sección «Asignación actual» con el nombre y la fecha de retorno esperada; si está en rojo, la devolución está vencida.",
+      "siguientes": ["asset_asignar", "asset_mantenimiento"]
+    },
+    "asset_mantenimiento": {
+      "tema": "mantenimientos", "rol_minimo": "operador",
+      "pregunta": "¿Cómo mando un activo a mantenimiento?",
+      "resumen": "Al enviar un activo a mantenimiento cambia a «En reparación» y aparece en Operación → Mantenimientos.",
+      "plan": [
+        "Abre Inventario → Assets y haz clic en el activo.",
+        "Pulsa «Enviar a mantenimiento» (o «Enviar a reparación» si está asignado).",
+        "Escribe la «Descripción» de la falla y elige la «Fecha programada».",
+        "Agrega notas si lo necesitas y confirma con «Enviar»."
+      ],
+      "detalle": "También puedes hacerlo desde Mantenimientos → «Nuevo mantenimiento», pero ahí solo se listan activos En stock; si el equipo está asignado hazlo desde su detalle en Assets. La fecha programada no puede estar en el pasado y la descripción es obligatoria.",
+      "siguientes": ["mant_completar", "mant_cancelar"]
+    },
+    "asset_baja": {
+      "tema": "assets", "rol_minimo": "administrador",
+      "pregunta": "¿Cómo doy de baja un activo?",
+      "resumen": "Dar de baja retira un activo de forma definitiva. Funciona con activos «En stock» o «En reparación».",
+      "plan": [
+        "Abre Inventario → Assets y haz clic en el activo para ver su detalle.",
+        "Si está «Asignado», primero usa «Devolver».",
+        "Pulsa «Dar de baja».",
+        "Verifica el número de serie y confirma."
+      ],
+      "detalle": "Si el botón aparece deshabilitado, el activo está asignado: usa «Devolver» antes. La baja no se puede deshacer, así que confirma el número de serie antes de aceptar.",
+      "siguientes": ["asset_estados"]
+    },
+    "asset_editar": {
+      "tema": "assets", "rol_minimo": "operador",
+      "pregunta": "¿Cómo edito un activo?",
+      "resumen": "Al editar un Asset puedes cambiar el número de serie, la foto y las notas.",
+      "plan": [
+        "Abre Inventario → Assets.",
+        "Abre el menú «⋯» de la fila (o el detalle del activo) y elige «Editar».",
+        "Cambia los datos y pulsa «Guardar»."
+      ],
+      "detalle": "El tipo de ítem no se puede cambiar al editar: si te equivocaste de producto, registra el activo correcto y da de baja el erróneo con ayuda de un Administrador.",
+      "siguientes": ["asset_estados"]
+    },
+    "asset_estados": {
+      "tema": "assets", "rol_minimo": "lector",
+      "pregunta": "¿Qué estados tiene un activo?",
+      "resumen": "Un Asset puede estar «En stock» (disponible), «Asignado» (entregado a un empleado o ubicación), «En reparación» (con mantenimiento pendiente) o «Dado de baja» (retirado definitivamente).",
+      "plan": [
+        "En Inventario → Assets usa el chip «Estado» para filtrar la tabla.",
+        "El Dashboard muestra el conteo en la tarjeta «Activos por estado»."
+      ],
+      "detalle": "Las acciones disponibles dependen del estado: En stock → Asignar, Enviar a mantenimiento, Dar de baja; Asignado → Devolver, Enviar a reparación; En reparación → se gestiona desde Mantenimientos.",
+      "siguientes": ["asset_asignar", "asset_mantenimiento"]
+    },
+    "mant_completar": {
+      "tema": "mantenimientos", "rol_minimo": "operador",
+      "pregunta": "¿Cómo completo un mantenimiento?",
+      "resumen": "Al completar un mantenimiento el activo regresa a «En stock» si no tiene otros pendientes.",
+      "plan": [
+        "Abre Operación → Mantenimientos y localiza el registro «Pendiente».",
+        "Pulsa «Completar».",
+        "Indica la «Fecha de finalización» (no puede ser futura) y notas opcionales.",
+        "Confirma con «Completar»."
+      ],
+      "detalle": "Si el activo sigue «En reparación» después de completar, revisa si tiene otro mantenimiento pendiente en la bandeja. El botón «Completar» solo aparece en registros con estado Pendiente.",
+      "siguientes": ["mant_ver"]
+    },
+    "mant_cancelar": {
+      "tema": "mantenimientos", "rol_minimo": "operador",
+      "pregunta": "¿Cómo reprogramo o cancelo un mantenimiento?",
+      "resumen": "Solo los mantenimientos con estado «Pendiente» se pueden reprogramar o cancelar.",
+      "plan": [
+        "Abre Operación → Mantenimientos y entra al registro pendiente.",
+        "Para cambiar la fecha usa «Reprogramar», ajusta la «Fecha programada» y pulsa «Guardar».",
+        "Para anularlo usa «Cancelar», escribe un motivo opcional y confirma con «Cancelar mantenimiento»."
+      ],
+      "detalle": "La fecha programada no puede estar en el pasado. Al cancelar, el activo vuelve a stock si no le quedan otros mantenimientos pendientes.",
+      "siguientes": ["mant_ver"]
+    },
+    "mant_ver": {
+      "tema": "mantenimientos", "rol_minimo": "operador",
+      "pregunta": "¿Dónde veo los mantenimientos pendientes?",
+      "resumen": "Operación → Mantenimientos es la bandeja de mantenimientos pendientes.",
+      "plan": [
+        "Abre Operación → Mantenimientos: verás Activo, Descripción, Programado, Creado por y Estado.",
+        "El número junto al menú indica cuántos hay pendientes.",
+        "Haz clic en una fila para ver el detalle y sus notas."
+      ],
+      "detalle": "El Dashboard también los muestra en la tarjeta «Mantenimientos pendientes». Usa el buscador para filtrar por número de serie o descripción.",
+      "siguientes": ["mant_completar", "mant_cancelar"]
+    },
+    "stock_bajo": {
+      "tema": "stocks", "rol_minimo": "lector",
+      "pregunta": "¿Qué significa stock bajo?",
+      "resumen": "Un ítem muestra «Stock bajo» cuando su cantidad está por debajo de la alerta mínima («mín») definida para el producto.",
+      "plan": [
+        "Revísalo en la columna Estado de Inventario → Stocks.",
+        "El Dashboard lo resume en la tarjeta «Stock bajo umbral»."
+      ],
+      "detalle": "Si un ítem no muestra «mín», no tiene alerta configurada y siempre aparecerá como OK. Para reponerlo, edita el ítem en Stocks y actualiza la «Cantidad».",
+      "siguientes": ["stock_cantidad"]
+    },
+    "stock_cantidad": {
+      "tema": "stocks", "rol_minimo": "operador",
+      "pregunta": "¿Cómo registro la entrega de uniformes?",
+      "resumen": "Los Stocks (uniformes, gorras, accesorios) se controlan por cantidad: no se asignan a personas como los Assets.",
+      "plan": [
+        "Abre Inventario → Stocks.",
+        "Usa el menú «⋯» del ítem → «Editar».",
+        "Actualiza la «Cantidad» (resta lo entregado o suma lo que llegó).",
+        "Pulsa «Guardar»."
+      ],
+      "detalle": "Cada combinación de producto, talla y ubicación es un registro distinto: verifica que editas la talla y bodega correctas. La cantidad no puede ser negativa.",
+      "siguientes": ["stock_bajo", "stock_crear"]
+    },
+    "stock_crear": {
+      "tema": "stocks", "rol_minimo": "operador",
+      "pregunta": "¿Cómo creo un nuevo ítem de stock?",
+      "resumen": "Un ítem de stock es la combinación de un producto tipo Quantity, una cantidad, una ubicación y, si aplica, una talla.",
+      "plan": [
+        "Abre Inventario → Stocks y pulsa «Nuevo ítem».",
+        "Elige el «Tipo de ítem» (productos de catálogo tipo Quantity).",
+        "Captura la «Cantidad», la «Ubicación» y, si aplica, la «Talla».",
+        "Pulsa «Añadir»."
+      ],
+      "detalle": "Si el producto no aparece, revisa en Catálogo que sea de tipo Quantity. Si la bodega no aparece, revisa en Ubicaciones que esté activa.",
+      "siguientes": ["stock_cantidad", "ubicacion_crear"]
+    },
+    "stock_archivar": {
+      "tema": "stocks", "rol_minimo": "operador",
+      "pregunta": "¿Cómo archivo un ítem de stock?",
+      "resumen": "Archivar saca un ítem de uso y lo puedes restaurar después; eliminar lo borra.",
+      "plan": [
+        "Abre Inventario → Stocks.",
+        "Usa el menú «⋯» del ítem.",
+        "Elige «Archivar» (reversible desde Archivados) o «Eliminar»."
+      ],
+      "detalle": "Archivar conserva el registro; eliminar no se puede deshacer.",
+      "siguientes": ["archivados_restaurar"]
+    },
+    "catalogo_tipos": {
+      "tema": "catalogo", "rol_minimo": "lector",
+      "pregunta": "¿Qué diferencia hay entre Asset y Stock?",
+      "resumen": "El Catálogo define los tipos de producto. «Serialized» se rastrea por número de serie y se gestiona en Assets (radios); «Quantity» se maneja por cantidad en Stocks (uniformes, gorras, chalecos, botas, linternas).",
+      "plan": [],
+      "detalle": "El tipo de seguimiento no se puede cambiar después de crear el producto, así que elígelo con cuidado. En el detalle del producto verás «Seriado» o «Cantidad».",
+      "siguientes": ["catalogo_crear", "asset_crear", "stock_crear"]
+    },
+    "catalogo_crear": {
+      "tema": "catalogo", "rol_minimo": "operador",
+      "pregunta": "¿Cómo creo un producto en catálogo?",
+      "resumen": "Todo Asset o ítem de stock parte de un producto del Catálogo.",
+      "plan": [
+        "Abre Inventario → Catálogo y pulsa «Nuevo producto».",
+        "Llena Nombre, Categoría, Marca y Modelo (obligatorios).",
+        "Elige el «Tipo de seguimiento»: Serialized (radios) o Quantity (uniformes, gorras…).",
+        "Indica si «¿Requiere mantenimiento?» y, si es Sí, el intervalo en días.",
+        "Pulsa «Añadir»."
+      ],
+      "detalle": "Elige Serialized para equipos con número de serie (radios) y Quantity para consumibles (uniformes, gorras). Este tipo no se podrá cambiar después.",
+      "siguientes": ["asset_crear", "stock_crear"]
+    },
+    "catalogo_archivar": {
+      "tema": "catalogo", "rol_minimo": "operador",
+      "pregunta": "¿Cómo archivo un producto del catálogo?",
+      "resumen": "Archivar es la opción recomendada cuando un producto deja de usarse pero quieres conservar su historial.",
+      "plan": [
+        "Abre Inventario → Catálogo.",
+        "Usa el menú «⋯» del producto y elige «Archivar».",
+        "El producto pasa a Inventario → Archivados, desde donde puedes restaurarlo."
+      ],
+      "detalle": "Un producto archivado deja de aparecer en el catálogo y en las listas de selección.",
+      "siguientes": ["archivados_restaurar"]
+    },
+    "catalogo_eliminar": {
+      "tema": "catalogo", "rol_minimo": "operador",
+      "pregunta": "¿Cómo elimino un producto del catálogo?",
+      "resumen": "Eliminar es definitivo; si solo quieres dejar de usarlo, es preferible «Archivar».",
+      "plan": [
+        "Abre Inventario → Catálogo.",
+        "Usa el menú «⋯» del producto → «Eliminar», o marca varias filas y usa «Eliminar» en la barra de acciones en lote.",
+        "Confirma la eliminación."
+      ],
+      "detalle": "Si el producto ya tiene activos o stock relacionados, archívalo en lugar de eliminarlo.",
+      "siguientes": ["catalogo_archivar"]
+    },
+    "catalogo_importar": {
+      "tema": "catalogo", "rol_minimo": null,
+      "pregunta": "¿Puedo importar productos desde un CSV?",
+      "resumen": "Los botones «Importar CSV», «Duplicar» y «Cambiar categoría» aparecen en Catálogo, pero todavía no están disponibles en esta versión.",
+      "plan": ["Por ahora registra los productos uno a uno con «Nuevo producto»."],
+      "detalle": null,
+      "siguientes": ["catalogo_crear"]
+    },
+    "archivados_restaurar": {
+      "tema": "archivados", "rol_minimo": "operador",
+      "pregunta": "¿Cómo restauro un registro archivado?",
+      "resumen": "Inventario → Archivados reúne productos del catálogo y stock fuera de uso.",
+      "plan": [
+        "Abre Inventario → Archivados y busca el registro.",
+        "Usa «Restaurar» para regresarlo a su sección, o «Eliminar» para borrarlo definitivamente."
+      ],
+      "detalle": "Archivados solo aparece para Operadores y Administradores. Si restauras un producto, vuelve a aparecer en Catálogo y en las listas de selección.",
+      "siguientes": []
+    },
+    "ubicacion_crear": {
+      "tema": "ubicaciones", "rol_minimo": "operador",
+      "pregunta": "¿Cómo creo una nueva ubicación?",
+      "resumen": "Las ubicaciones activas aparecen al registrar stock y como «Ubicación de servicio» al asignar activos.",
+      "plan": [
+        "Abre Operación → Ubicaciones y pulsa «Nueva ubicación».",
+        "Escribe el «Nombre» (obligatorio) y, si quieres, «Dirección» y «Descripción».",
+        "Pulsa «Añadir»."
+      ],
+      "detalle": "Si no ves Ubicaciones en la barra lateral, tu rol es Lector. Usa nombres claros (p. ej. «Bodega Centro») para encontrarlas fácilmente.",
+      "siguientes": ["ubicacion_desactivar", "stock_crear"]
+    },
+    "ubicacion_desactivar": {
+      "tema": "ubicaciones", "rol_minimo": "operador",
+      "pregunta": "¿Cómo desactivo una ubicación?",
+      "resumen": "Desactivar una ubicación es reversible; eliminarla no.",
+      "plan": [
+        "Abre Operación → Ubicaciones.",
+        "Usa el menú «⋯» de la ubicación y elige «Desactivar» (o «Activar» para reactivarla).",
+        "La columna Estado mostrará «Activa» o «Inactiva»."
+      ],
+      "detalle": "Las ubicaciones inactivas dejan de aparecer al registrar stock.",
+      "siguientes": ["ubicacion_eliminar"]
+    },
+    "ubicacion_eliminar": {
+      "tema": "ubicaciones", "rol_minimo": "administrador",
+      "pregunta": "¿Cómo elimino una ubicación?",
+      "resumen": "Eliminar una ubicación solo está disponible para Administradores.",
+      "plan": [
+        "Abre Operación → Ubicaciones.",
+        "Usa el menú «⋯» de la ubicación y elige «Eliminar».",
+        "Confirma la eliminación."
+      ],
+      "detalle": "Si la ubicación todavía tiene stock o activos, considera «Desactivar» en lugar de eliminarla.",
+      "siguientes": ["ubicacion_desactivar"]
+    },
+    "exportar": {
+      "tema": null, "rol_minimo": "lector",
+      "pregunta": "¿Cómo exporto la tabla a Excel?",
+      "resumen": "Assets, Stocks y Catálogo se pueden exportar a Excel (.xlsx) o CSV (.csv).",
+      "plan": [
+        "En Assets, Stocks o Catálogo pulsa «Exportar».",
+        "Elige «Excel (.xlsx)» o «CSV (.csv)».",
+        "Para descargar solo algunas filas (Assets y Catálogo), márcalas y usa «Exportar selección»."
+      ],
+      "detalle": "Si el archivo no se descarga, revisa que tu navegador permita descargas del sitio. CSV es texto plano compatible con cualquier hoja de cálculo; .xlsx abre directo en Excel.",
+      "siguientes": ["buscar"]
+    },
+    "auditoria": {
+      "tema": null, "rol_minimo": "administrador",
+      "pregunta": "¿Dónde veo el historial de cambios?",
+      "resumen": "Administración → Auditoría registra cada cambio del sistema con Fecha, Acción, Entidad, Usuario, Valores anteriores y Valores nuevos.",
+      "plan": [
+        "Abre Administración → Auditoría.",
+        "Filtra por rango de fechas (accesos rápidos o «Desde»/«Hasta»), por «Entidad» y por «Acción».",
+        "Usa «Limpiar filtros» para volver a ver todo."
+      ],
+      "detalle": "Si no ves Auditoría en la barra lateral es porque solo está disponible para Administradores. Si la tabla aparece vacía, revisa el rango de fechas.",
+      "siguientes": []
+    },
+    "dashboard": {
+      "tema": null, "rol_minimo": "lector",
+      "pregunta": "¿Qué muestra el dashboard?",
+      "resumen": "El Dashboard (Principal → Dashboard) muestra tres tarjetas: «Activos por estado», «Stock bajo umbral» y «Mantenimientos pendientes».",
+      "plan": [],
+      "detalle": "Si una tarjeta muestra «Error al cargar», recarga la página. Las cifras se actualizan al volver a la sección.",
+      "siguientes": ["stock_bajo", "mant_ver"]
+    },
+    "buscar": {
+      "tema": null, "rol_minimo": "lector",
+      "pregunta": "¿Cómo busco por número de serie?",
+      "resumen": "Cada sección tiene un buscador arriba de la tabla y chips de filtro como «Estado» o «Tipo de ítem».",
+      "plan": [
+        "Escribe en el buscador de la tabla (en Assets busca por serie, tipo o notas).",
+        "Usa los chips de filtro para acotar.",
+        "Para ir a otra sección, pulsa «/» y escribe su nombre en el buscador de la barra lateral."
+      ],
+      "detalle": "Si aparece «Sin resultados», usa «Limpiar filtros» o «Limpiar búsqueda». Puedes ordenar columnas haciendo clic en su encabezado.",
+      "siguientes": ["exportar"]
+    },
+    "sesion": {
+      "tema": null, "rol_minimo": null,
+      "pregunta": "¿Cómo inicio sesión?",
+      "resumen": "El acceso es con tu cuenta corporativa de Microsoft.",
+      "plan": [
+        "Pulsa «Iniciar sesión» en la pantalla de bienvenida.",
+        "Usa tu cuenta corporativa de Microsoft.",
+        "Para salir, abre el menú de usuario en la parte inferior de la barra lateral y elige cerrar sesión."
+      ],
+      "detalle": "Si no puedes entrar, confirma que usas tu cuenta de la empresa y no una personal. Si entras pero no ves secciones, pide al administrador que te asigne Lector, Operador o Administrador.",
+      "siguientes": ["roles_info"]
+    },
+    "usuarios": {
+      "tema": null, "rol_minimo": null,
+      "pregunta": "¿Cómo se dan de alta los usuarios?",
+      "resumen": "La sección Administración → Usuarios aún está en construcción. Los accesos y roles los asigna el administrador del sistema en la cuenta corporativa de Microsoft (Entra ID).",
+      "plan": [],
+      "detalle": null,
+      "siguientes": ["roles_info"]
+    },
+    "apariencia": {
+      "tema": null, "rol_minimo": null,
+      "pregunta": "¿Cómo activo el modo oscuro?",
+      "resumen": "Puedes alternar entre tema claro y oscuro con el botón de tema en la parte inferior de la barra lateral. La preferencia se recuerda en tu navegador.",
+      "plan": [],
+      "detalle": null,
+      "siguientes": []
+    },
+    "roles_info": {
+      "tema": null, "rol_minimo": null,
+      "pregunta": "¿Qué permisos tiene cada rol?",
+      "resumen": "El sistema tiene tres roles: Lector (consulta y exporta), Operador (crea, edita, asigna, envía a mantenimiento, archiva) y Administrador (además da de baja activos, elimina ubicaciones y consulta Auditoría). Los asigna el administrador del sistema. Dime tu rol (por ejemplo «soy operador») o elígelo en la barra lateral para ajustar mis respuestas.",
+      "plan": [],
+      "detalle": null,
+      "siguientes": []
+    },
+    "tema_assets": {
+      "tema": "assets", "rol_minimo": null,
+      "pregunta": "Assets",
+      "resumen": "Assets son los activos fijos rastreados por número de serie (p. ej. radios). ¿Qué necesitas?",
+      "plan": [], "detalle": null,
+      "siguientes": ["asset_crear", "asset_asignar", "asset_devolver", "asset_mantenimiento", "asset_baja"]
+    },
+    "tema_catalogo": {
+      "tema": "catalogo", "rol_minimo": null,
+      "pregunta": "Catálogo",
+      "resumen": "El Catálogo contiene los tipos de producto, base de Assets y Stocks. ¿Qué necesitas?",
+      "plan": [], "detalle": null,
+      "siguientes": ["catalogo_crear", "catalogo_tipos", "catalogo_archivar", "catalogo_eliminar"]
+    },
+    "tema_stocks": {
+      "tema": "stocks", "rol_minimo": null,
+      "pregunta": "Stocks",
+      "resumen": "Stocks son los ítems por cantidad (uniformes, gorras, accesorios). ¿Qué necesitas?",
+      "plan": [], "detalle": null,
+      "siguientes": ["stock_crear", "stock_cantidad", "stock_bajo", "stock_archivar"]
+    },
+    "tema_ubicaciones": {
+      "tema": "ubicaciones", "rol_minimo": null,
+      "pregunta": "Ubicaciones",
+      "resumen": "Ubicaciones son los lugares físicos donde se guardan activos y stock. ¿Qué necesitas?",
+      "plan": [], "detalle": null,
+      "siguientes": ["ubicacion_crear", "ubicacion_desactivar", "ubicacion_eliminar"]
+    },
+    "tema_mantenimientos": {
+      "tema": "mantenimientos", "rol_minimo": null,
+      "pregunta": "Mantenimientos",
+      "resumen": "En Mantenimientos puedes enviar activos a reparación, ver la bandeja de pendientes, completar, reprogramar o cancelar. ¿Qué necesitas?",
+      "plan": [], "detalle": null,
+      "siguientes": ["asset_mantenimiento", "mant_ver", "mant_completar", "mant_cancelar"]
+    },
+    "tema_archivados": {
+      "tema": "archivados", "rol_minimo": null,
+      "pregunta": "Archivados",
+      "resumen": "Archivados reúne productos de catálogo y stock fuera de uso. ¿Qué necesitas?",
+      "plan": [], "detalle": null,
+      "siguientes": ["archivados_restaurar", "catalogo_archivar", "stock_archivar"]
+    }
+  },
+  "familias": {
+    "crear_asset":       {"subacciones": ["asset_baja", "asset_editar", "asset_estados", "asset_crear"], "por_defecto": "asset_crear"},
+    "asignar_asset":     {"subacciones": ["asset_asignar"], "por_defecto": "asset_asignar"},
+    "devolver_asset":    {"subacciones": ["asset_devolver"], "por_defecto": "asset_devolver"},
+    "mantenimiento":     {"subacciones": ["mant_completar", "mant_cancelar", "mant_ver", "asset_mantenimiento"], "por_defecto": "asset_mantenimiento"},
+    "stock":             {"subacciones": ["stock_bajo", "stock_cantidad", "stock_crear", "stock_archivar"], "por_defecto": "stock_cantidad"},
+    "catalogo":          {"subacciones": ["catalogo_importar", "archivados_restaurar", "catalogo_tipos", "catalogo_crear", "catalogo_archivar", "catalogo_eliminar"], "por_defecto": "catalogo_tipos"},
+    "ubicaciones":       {"subacciones": ["ubicacion_eliminar", "ubicacion_desactivar", "ubicacion_crear"], "por_defecto": "tema_ubicaciones"},
+    "exportar":          {"subacciones": ["exportar"], "por_defecto": "exportar"},
+    "auditoria":         {"subacciones": ["auditoria"], "por_defecto": "auditoria"},
+    "roles":             {"subacciones": ["roles_info"], "por_defecto": "roles_info"}
+  },
+  "acciones_de_asset": ["asset_crear", "asset_asignar", "asset_devolver", "asset_mantenimiento", "asset_baja", "asset_editar"],
+  "acciones_de_stock": ["stock_cantidad", "stock_crear", "stock_archivar"],
+  "palabra_tema": {
+    "assets": "activo", "catalogo": "producto", "stocks": "stock",
+    "ubicaciones": "ubicacion", "mantenimientos": ["mantenimiento", "activo"], "archivados": "archivados"
+  }
+}
