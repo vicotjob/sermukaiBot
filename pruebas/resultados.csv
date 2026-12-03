@@ -1,0 +1,13 @@
+﻿caso,nombre,paso,entrada,esperado,obtenido,codigo,latencia_ms,resultado
+1,Saludo,1,Hola,"{""codigo"": 200, ""regla"": ""saludo""}",saludo · saludo · ok,200,14.2,OK
+2,Consulta de texto,1,¿Cómo mando un radio a mantenimiento?,"{""codigo"": 200, ""intencion"": ""asset_mantenimiento"", ""estado"": ""ok""}",asset_mantenimiento · svm+patron · ok,200,8.6,OK
+3,Seguimiento por contexto,1,¿Cómo mando un radio a mantenimiento?,"{""codigo"": 200}",asset_mantenimiento · svm+patron · ok,200,4.2,OK
+3,Seguimiento por contexto,2,¿Y cómo lo devuelvo?,"{""codigo"": 200, ""intencion"": ""asset_devolver""}",asset_devolver · contexto · ok,200,7.2,OK
+4,Foto Serialized,1,¿Cómo lo registro? + radio.jpg,"{""codigo"": 200, ""intencion"": ""asset_crear"", ""tipo"": ""Serialized""}",asset_crear · contexto · ok,200,318.4,OK
+5,Conflicto texto–foto,1,¿Cómo se la asigno a un guardia? + gorra.jpg,"{""codigo"": 200, ""regla"": ""conflicto_quantity"", ""intencion"": ""stock_cantidad""}",stock_cantidad · conflicto_quantity · ok,200,222.7,OK
+6,Rol insuficiente,1,¿Cómo asigno un radio a un guardia?,"{""codigo"": 200, ""estado"": ""sin_permiso""}",asset_asignar · guardian_rol · sin_permiso,200,4.4,OK
+7,Foto fuera de dominio,1,¿Qué artículo es este? + perro.jpg,"{""codigo"": 200, ""estado"": ""baja_confianza""}",stock_crear · registrar_articulo · pregunta_rol,200,287.1,FALLA: estado=pregunta_rol (esperado baja_confianza)
+8,Consulta fuera de alcance,1,¿Cuál es el precio del dólar hoy?,"{""codigo"": 200, ""estado"": ""respaldo""}",respaldo · respaldo · respaldo,200,3.3,OK
+9,Archivo inválido,1,¿Qué es? + pdf_renombrado,"{""codigo"": 415}",El archivo no es una imagen válida.,415,45.6,OK
+10,Archivo grande,1,¿Qué es? + grande,"{""codigo"": 413}",El archivo supera el límite de 5 MB.,413,6.6,OK
+11,API no disponible,1,manual,Detén la API (Ctrl+C) con la app de Streamlit abierta y envía un mensaje: debe aparecer el aviso de API fuera de línea y una respuesta con las reglas locales. Toma captura.,,,,MANUAL
